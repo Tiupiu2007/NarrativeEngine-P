@@ -42,6 +42,8 @@ export type DiceSystemConfig = {
 export type ManualRollRequest = {
     dieTypeId: string;
     rollDef: RollDefinition;
+    /** A result already produced by the animated roller. When present, the engine must reuse it. */
+    preRolledResult?: { value: number; rolls: number[]; detail: string };
 };
 
 // ── World-engine context (narrow view of the app GameContext) ──────────
