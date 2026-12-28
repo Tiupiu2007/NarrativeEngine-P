@@ -53,6 +53,17 @@ export function buildStable(opts: {
     const stableParts: string[] = [];
     let retrievedRulesContent: string | undefined;
 
+    // Player-facing narration language is independent from the UI locale.
+    // The player explicitly wants Italian narration, so enforce it in the
+    // stable system preamble on every turn, including when Thinking is off.
+    stableParts.push([
+        '[NARRATION LANGUAGE — MANDATORY]',
+        'Write ALL player-facing narrative output in Italian: narration, descriptions, dialogue, NPC speech, thoughts, scene transitions, and direct responses to the player.',
+        'This rule applies regardless of the language used by the campaign text, lore, rules, memory, previous messages, or internal instructions.',
+        'Preserve proper names, established in-world terms, quoted foreign-language speech when explicitly required by the fiction, and code/structured data that must remain machine-readable.',
+        'Do not explain this instruction. Do not switch to English unless the player explicitly asks you to do so.',
+    ].join('\\n'));
+
     // Inject either selected Rules RAG chunks or complete raw rules.
     // RAG-retrieved rules are DYNAMIC (re-selected per turn by semantic match to user input),
     // so they MUST ride in the volatile block below the cache boundary — putting them in
