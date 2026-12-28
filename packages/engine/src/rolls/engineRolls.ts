@@ -243,7 +243,9 @@ export function resolveManualRoll(
         return { tier: mapTier(r.value, fallback), faceValue: r.value, detail: r.detail, rolls: r.rolls };
     }
 
-    const r = executeGateRoll(dieType, req.rollDef);
+    // The animated UI may already have rolled this exact request. Reuse that
+    // result verbatim so the visible die and the GM's outcome can never differ.
+    const r = req.preRolledResult ?? executeGateRoll(dieType, req.rollDef);
     return { tier: mapTier(r.value, dieType), faceValue: r.value, detail: r.detail, rolls: r.rolls };
 }
 
