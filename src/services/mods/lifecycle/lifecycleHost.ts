@@ -205,6 +205,9 @@ export function createLifecycleHost(options: LifecycleHostOptions): LifecycleHos
     // it gets back, and its event listeners double. MODDING.md's contract is
     // one `activate` per app load, plus one after each `enable`.
     const active = new Map<string, number>();
+    // Concurrent refreshes (app startup + opening Extensions) must not run hooks in parallel.
+    // Otherwise both cycles can pass the `active` check before either activation completes.
+    let loadCycleQueue: Promise<void> = Promise.resolve();
     // Mods whose hooks have fired since they were last torn down, so a retry
     // or a replay can first release whatever the earlier run registered.
     const attempted = new Set<string>();
@@ -451,7 +454,7 @@ export function createLifecycleHost(options: LifecycleHostOptions): LifecycleHos
         return disabled;
     }
 
-    async function runLoadCycle(input: {
+    async function runLoadCycleUnlocked(input: {
         readonly mods: readonly LifecycleMod[];
         readonly enablement: ModEnablementMap;
         readonly ctx?: ModContext;
@@ -646,6 +649,18 @@ export function createLifecycleHost(options: LifecycleHostOptions): LifecycleHos
         }
 
         return { runs, faultedModIds };
+    }
+
+    function runLoadCycle(input: {
+        readonly mods: readonly LifecycleMod[];
+        readonly enablement: ModEnablementMap;
+        readonly ctx?: ModContext;
+        readonly ctxForMod?: ModContextFactory;
+    }): Promise<LoadCycleResult> {
+        const result = loadCycleQueue.then(() => runLoadCycleUnlocked(input));
+        // Keep the queue alive even if an unexpected host-level error escapes.
+        loadCycleQueue = result.then(() => undefined, () => undefined);
+        return result;
     }
 
     async function fireUserHook(input: {
