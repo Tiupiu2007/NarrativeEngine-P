@@ -6,6 +6,7 @@ import type { RollDefinition, RollModifier, RollAggregation, ManualRollRequest }
 import {
     isRollUsable, makePreset, pushRecentRoll, rollLabel, starterRolls,
 } from '../../services/engine/diceQuickRolls';
+import { executeGateRoll } from '../../services/engine/engineRolls';
 
 const CHIP = 'px-2 py-1 text-[11px] font-mono rounded border border-border bg-void text-text-primary hover:border-terminal hover:text-terminal';
 const LOAD_HINT = 'Click to arm. Right-click to load into the form.';
@@ -49,6 +50,8 @@ function DiceRollModalBody() {
     const [rollDef, setRollDef] = useState<RollDefinition>(defaultRollDef);
     const [presetName, setPresetName] = useState<string | null>(null);
     const [openedAt] = useState(() => Date.now());
+    const [rolling, setRolling] = useState(false);
+    const [dieFace, setDieFace] = useState<number | null>(null);
 
     const handleBackdropClick = () => {
         if (Date.now() - openedAt < 350) return;
@@ -59,6 +62,23 @@ function DiceRollModalBody() {
         setArmedRoll(req);
         updateContext({ diceRecent: pushRecentRoll(context.diceRecent, req) });
         onClose();
+    };
+
+    const rollAnimated = () => {
+        if (!selectedDie || rolling) return;
+        // Generate the authoritative result ONCE, before the animation starts.
+        // The animation only reveals it; the same payload is passed to the engine.
+        const result = executeGateRoll(selectedDie, rollDef);
+        setRolling(true);
+        setDieFace(null);
+        window.setTimeout(() => {
+            setDieFace(result.value);
+            setRolling(false);
+            const committed: ManualRollRequest = { ...current, preRolledResult: result };
+            setArmedRoll(committed);
+            updateContext({ diceRecent: pushRecentRoll(context.diceRecent, current) });
+            onClose();
+        }, 1050);
     };
 
     const loadIntoForm = (req: ManualRollRequest) => {
@@ -218,9 +238,21 @@ function DiceRollModalBody() {
                         </p>
                     )}
 
-                    {/* Preview */}
-                    <div className="text-[11px] text-terminal font-mono bg-terminal/10 rounded px-2 py-1.5 text-center">
-                        {preview}
+                    {/* Animated 3D die: the final face is the exact value committed to the engine. */}
+                    <style>{`@keyframes dice-tumble { 0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateY(0); } 25% { transform: rotateX(190deg) rotateY(130deg) rotateZ(90deg) translateY(-18px); } 55% { transform: rotateX(390deg) rotateY(310deg) rotateZ(210deg) translateY(-8px); } 100% { transform: rotateX(720deg) rotateY(540deg) rotateZ(360deg) translateY(0); } }`}</style>
+                    <div className="flex flex-col items-center gap-2 rounded-lg border border-border bg-void/70 py-5">
+                        <div className="text-[9px] uppercase tracking-[0.25em] text-text-dim">{selectedDie?.name ?? 'DADO'}</div>
+                        <div className="[perspective:700px] h-24 w-24 flex items-center justify-center">
+                            <div
+                                aria-label={rolling ? 'Dado in rotazione' : dieFace === null ? 'Dado pronto' : `Risultato ${dieFace}`}
+                                className="relative h-16 w-16 flex items-center justify-center rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-800 text-3xl font-black text-amber-950 shadow-[0_12px_28px_rgba(0,0,0,0.5),inset_0_2px_5px_rgba(255,255,255,0.65)]"
+                                style={rolling ? { animation: 'dice-tumble 1.05s cubic-bezier(.2,.8,.2,1) both' } : { transform: 'rotateX(-12deg) rotateY(-18deg)' }}
+                            >
+                                <span className="absolute inset-1 rounded-xl border border-amber-100/40 pointer-events-none" />
+                                {dieFace ?? (rolling ? '·' : selectedDie?.faces ?? '?')}
+                            </div>
+                        </div>
+                        <div className="text-[11px] text-terminal font-mono">{dieFace === null ? preview : `Risultato: ${dieFace}`}</div>
                     </div>
 
                     {presetName !== null && (
@@ -249,7 +281,7 @@ function DiceRollModalBody() {
                     )}
 
                     <p className="text-[10px] text-text-dim/70 leading-relaxed">
-                        Confirm to arm the roll. On your next send, the engine rolls real dice and the GM narrates the outcome as fact.
+                        Lancia il dado: il risultato viene generato una sola volta, mostrato dall'animazione e conservato per il prossimo messaggio.
                     </p>
                 </div>
 
@@ -263,11 +295,11 @@ function DiceRollModalBody() {
                     </button>
                     <button onClick={onClose} className="px-3 py-1.5 text-xs text-text-dim hover:text-text-primary rounded">Cancel</button>
                     <button
-                        onClick={() => arm(current)}
-                        disabled={!selectedDie}
-                        className="px-3 py-1.5 text-xs font-semibold bg-terminal/20 text-terminal rounded hover:bg-terminal/30 disabled:opacity-30"
+                        onClick={rollAnimated}
+                        disabled={!selectedDie || rolling}
+                        className="px-4 py-2 text-xs font-bold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-500/50 rounded hover:bg-amber-500/30 disabled:opacity-40"
                     >
-                        Arm Roll
+                        {rolling ? 'Il dado gira…' : '🎲 Lancia il dado'}
                     </button>
                 </div>
             </div>
