@@ -54,7 +54,7 @@ function DiceRollModalBody() {
     const [dieFace, setDieFace] = useState<number | null>(null);
 
     const handleBackdropClick = () => {
-        if (Date.now() - openedAt < 350) return;
+        if (rolling || Date.now() - openedAt < 350) return;
         onClose();
     };
 
@@ -122,7 +122,7 @@ function DiceRollModalBody() {
                     <h2 className="text-terminal text-sm font-bold tracking-[0.2em] uppercase flex items-center gap-2">
                         <Dices size={14} /> Dice Me
                     </h2>
-                    <button onClick={onClose} className="text-text-dim hover:text-text-primary">
+                    <button onClick={onClose} disabled={rolling} className="text-text-dim hover:text-text-primary disabled:opacity-30">
                         <X size={18} />
                     </button>
                 </div>
@@ -246,7 +246,7 @@ function DiceRollModalBody() {
                             <div
                                 aria-label={rolling ? 'Dado in rotazione' : dieFace === null ? 'Dado pronto' : `Risultato ${dieFace}`}
                                 className="relative h-16 w-16 flex items-center justify-center rounded-2xl border-2 border-amber-200/80 bg-gradient-to-br from-amber-300 via-amber-500 to-amber-800 text-3xl font-black text-amber-950 shadow-[0_12px_28px_rgba(0,0,0,0.5),inset_0_2px_5px_rgba(255,255,255,0.65)]"
-                                style={rolling ? { animation: 'dice-tumble 1.05s cubic-bezier(.2,.8,.2,1) both' } : { transform: 'rotateX(-12deg) rotateY(-18deg)' }}
+                                style={{ clipPath: selectedDie?.faces === 4 ? 'polygon(50% 0, 100% 100%, 0 100%)' : selectedDie?.faces === 6 ? 'none' : 'polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)', ...(rolling ? { animation: 'dice-tumble 1.05s cubic-bezier(.2,.8,.2,1) both' } : { transform: 'rotateX(-12deg) rotateY(-18deg)' }) }}
                             >
                                 <span className="absolute inset-1 rounded-xl border border-amber-100/40 pointer-events-none" />
                                 {dieFace ?? (rolling ? '·' : selectedDie?.faces ?? '?')}
@@ -293,7 +293,7 @@ function DiceRollModalBody() {
                     >
                         <Bookmark size={12} /> {presetName === null ? 'Save as preset' : 'Cancel preset'}
                     </button>
-                    <button onClick={onClose} className="px-3 py-1.5 text-xs text-text-dim hover:text-text-primary rounded">Cancel</button>
+                    <button onClick={onClose} disabled={rolling} className="px-3 py-1.5 text-xs text-text-dim hover:text-text-primary rounded disabled:opacity-30">Cancel</button>
                     <button
                         onClick={rollAnimated}
                         disabled={!selectedDie || rolling}
