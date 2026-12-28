@@ -126,10 +126,17 @@ describe('Phase 1.4 — lifecycle host', () => {
 
         it('serializes overlapping refreshes so activate cannot register twice', async () => {
             let releaseActivate!: () => void;
+            let markActivateEntered!: () => void;
             const activationGate = new Promise<void>((resolve) => { releaseActivate = resolve; });
+            const activateEntered = new Promise<void>((resolve) => { markActivateEntered = resolve; });
             const rec = makeRecordingMod({
                 id: 'alpha',
-                overrides: { activate: () => activationGate },
+                overrides: {
+                    activate: () => {
+                        markActivateEntered();
+                        return activationGate;
+                    },
+                },
             });
             const host = createLifecycleHost({
                 loadHooks: recordingLoader([rec]),
@@ -139,9 +146,8 @@ describe('Phase 1.4 — lifecycle host', () => {
 
             const first = host.runLoadCycle({ mods: [rec.mod], enablement: allEnabled([rec]) });
             const second = host.runLoadCycle({ mods: [rec.mod], enablement: allEnabled([rec]) });
-            // Let the first cycle reach its pending activate hook before releasing it.
-            await Promise.resolve();
-            await Promise.resolve();
+            // Hold the first activation open. The second refresh must wait in the queue.
+            await activateEntered;
             releaseActivate();
 
             await Promise.all([first, second]);
