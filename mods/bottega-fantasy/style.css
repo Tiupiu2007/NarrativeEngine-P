@@ -1,0 +1,73 @@
+﻿
+:root,
+html[data-theme="dark"] {
+    --seed-accent: #8BA9C9;
+    --seed-accent-dim: #647F9E;
+    --seed-ground: #151922;
+    --seed-ink: #E1E6EF;
+
+    --color-void: #151922;
+    --color-void-light: #1D2430;
+    --color-void-lighter: #293344;
+    --color-void-darker: #10141C;
+
+    --color-terminal: #A9C4E2;
+    --color-terminal-dim: #718DAE;
+
+    --color-ember: #8BA9C9;
+    --color-ember-dim: #647F9E;
+
+    --color-ice: #DCE7F5;
+    --color-ice-dim: #AABBD0;
+
+    --color-surface: #222B39;
+    --color-border: #39485D;
+
+    --color-text-primary: #E1E6EF;
+    --color-text-dim: #A0ABBC;
+
+    --color-overlay: rgba(5, 8, 14, 0.82);
+    --color-grain: rgba(190, 210, 240, 0.012);
+
+    --font-mono: "Segoe UI", Arial, sans-serif;
+}
+
+html,
+body {
+    background-color: #151922;
+    color: #E1E6EF;
+}
+
+::selection {
+    background: #647F9E;
+    color: #FFFFFF;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #39485D;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #8BA9C9;
+}
+
+/* Rimozione delle righe decorative */
+html::before,
+html::after,
+body::before,
+body::after,
+#root::before,
+#root::after {
+    background-image: none !important;
+    content: none !important;
+    opacity: 0 !important;
+}
+
+/* Font leggibile */
+body,
+button,
+input,
+textarea,
+select {
+    font-family: "Segoe UI", Arial, sans-serif !important;
+}

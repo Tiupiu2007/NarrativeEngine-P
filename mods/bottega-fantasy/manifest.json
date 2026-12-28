@@ -1,0 +1,15 @@
+{
+  "id": "bottega-fantasy",
+  "name": "Bottega Fantasy",
+  "version": "1.0.0",
+  "description": "Un tema caldo ispirato alle antiche botteghe fantasy.",
+  "author": "Local",
+  "native": {
+    "js": "index.js",
+    "css": "style.css",
+    "hooks": {
+      "activate": "onActivate",
+      "disable": "onDisable"
+    }
+  }
+}
