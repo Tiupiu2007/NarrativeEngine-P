@@ -239,7 +239,7 @@ export function resolveManualRoll(
         // Fallback: use first die type, or d20 default
         const fallback = sys?.dieTypes[0];
         if (!fallback) return { tier: null, faceValue: 0, detail: 'No die type', rolls: [] };
-        const r = executeGateRoll(fallback, req.rollDef);
+        const r = req.preRolledResult ?? executeGateRoll(fallback, req.rollDef);
         return { tier: mapTier(r.value, fallback), faceValue: r.value, detail: r.detail, rolls: r.rolls };
     }
 
