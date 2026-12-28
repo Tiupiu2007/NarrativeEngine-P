@@ -14,6 +14,7 @@ import { ko } from './locales/ko';
 import { ru } from './locales/ru';
 import { pl } from './locales/pl';
 import { id } from './locales/id';
+import { it } from './locales/it';
 import { pseudo } from './locales/pseudo';
 import type { LocaleCode, LocalePack, StyleProfile } from './types';
 
@@ -32,11 +33,12 @@ export const LOCALES: Record<LocaleCode, LocalePack> = {
     ru,
     pl,
     id,
+    it,
     pseudo,
 };
 
 /** Order shown in the language dropdown. `pseudo` is last — it is a test tool. */
-export const LOCALE_ORDER: LocaleCode[] = ['en', 'ko', 'ru', 'pl', 'id', 'pseudo'];
+export const LOCALE_ORDER: LocaleCode[] = ['en', 'ko', 'ru', 'pl', 'id', 'it', 'pseudo'];
 
 export const DEFAULT_LOCALE: LocaleCode = 'en';
 
