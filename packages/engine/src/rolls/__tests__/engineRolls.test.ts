@@ -176,6 +176,18 @@ describe('gate rolls and manual rolls', () => {
         expect(r.faceValue).toBe(11);
     });
 
+    it('resolveManualRoll: reuses the animated result without rolling again', () => {
+        const random = vi.spyOn(Math, 'random').mockImplementation(() => { throw new Error('unexpected reroll'); });
+        const sys = { dieTypes: [d20], categories: [] };
+        const r = resolveManualRoll({
+            dieTypeId: 'd20',
+            rollDef: { modifier: 'none', count: 1, aggregation: 'pick_one' },
+            preRolledResult: { value: 19, rolls: [19], detail: '1d20' },
+        }, sys);
+        expect(r).toEqual({ tier: 'Triumph', faceValue: 19, detail: '1d20', rolls: [19] });
+        expect(random).not.toHaveBeenCalled();
+    });
+
     it('resolveManualRoll: empty system returns the no-die sentinel', () => {
         const r = resolveManualRoll({ dieTypeId: 'x', rollDef: { modifier: 'none', count: 1, aggregation: 'pick_one' } }, { dieTypes: [], categories: [] });
         expect(r).toEqual({ tier: null, faceValue: 0, detail: 'No die type', rolls: [] });
