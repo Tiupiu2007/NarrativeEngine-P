@@ -124,6 +124,30 @@ describe('Phase 1.4 — lifecycle host', () => {
             expect(callSequence(rec.calls)).toEqual([]);
         });
 
+        it('serializes overlapping refreshes so activate cannot register twice', async () => {
+            let releaseActivate!: () => void;
+            const activationGate = new Promise<void>((resolve) => { releaseActivate = resolve; });
+            const rec = makeRecordingMod({
+                id: 'alpha',
+                overrides: { activate: () => activationGate },
+            });
+            const host = createLifecycleHost({
+                loadHooks: recordingLoader([rec]),
+                stateStore: makeInMemoryStateStore(),
+                faultStore,
+            });
+
+            const first = host.runLoadCycle({ mods: [rec.mod], enablement: allEnabled([rec]) });
+            const second = host.runLoadCycle({ mods: [rec.mod], enablement: allEnabled([rec]) });
+            // Let the first cycle reach its pending activate hook before releasing it.
+            await Promise.resolve();
+            await Promise.resolve();
+            releaseActivate();
+
+            await Promise.all([first, second]);
+            expect(callSequence(rec.calls)).toEqual(['install', 'activate']);
+        });
+
         it('a refresh retries a mod whose activate faulted', async () => {
             let fail = true;
             const rec = makeRecordingMod({
